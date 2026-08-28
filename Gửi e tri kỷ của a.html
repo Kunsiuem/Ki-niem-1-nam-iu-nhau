@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hành Trình Tình Yêu - Kỷ Niệm 1 Năm</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        #game-container {
+            position: relative;
+            width: 95vw;
+            max-width: 800px;
+            height: 450px;
+            background: linear-gradient(to bottom, #a1c4fd 0%, #c2e9fb 100%);
+            border: 4px solid #fff;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        /* Ground */
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 70px;
+            background-color: #77dd77;
+            border-top: 6px solid #55aa55;
+        }
+
+        /* Characters & Monsters */
+        .character {
+            position: absolute;
+            bottom: 70px;
+            font-size: 38px;
+            transition: left 0.3s ease;
+            user-select: none;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.15));
+        }
+
+        #prince {
+            left: 20px;
+            z-index: 5;
+        }
+
+        #princess {
+            right: 20px;
+            z-index: 2;
+        }
+
+        .monster {
+            position: absolute;
+            bottom: 70px;
+            font-size: 38px;
+            transition: all 0.5s ease;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.15));
+        }
+
+        .monster.dead {
+            transform: scale(0) rotate(360deg);
+            opacity: 0;
+        }
+
+        /* Mobile Touch Button */
+        #mobile-controls {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .btn-move {
+            background: #ff4757;
+            color: white;
+            border: 2px solid white;
+            padding: 12px 35px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+            cursor: pointer;
+            user-select: none;
+            outline: none;
+        }
+
+        .btn-move:active {
+            transform: scale(0.95);
+            background: #ff6b81;
+        }
+
+        /* Modal Question */
+        .modal {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .quiz-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .quiz-card h3 {
+            color: #ff4757;
+            margin-bottom: 10px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-opt {
+            background: #f1f2f6;
+            border: 2px solid #ffa502;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .btn-opt:active {
+            background: #ffa502;
+            color: white;
+        }
+
+        /* Love Letter Result */
+        #letter-modal {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 192, 203, 0.95);
+            z-index: 20;
+            overflow-y: auto;
+            padding: 20px 15px;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 1s ease;
+        }
+
+        .letter-content {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(255, 105, 180, 0.3);
+            color: #444;
+            line-height: 1.6;
+            text-align: center;
+            position: relative;
+            border: 3px dashed #ff6b81;
+            z-index: 22;
+        }
+
+        .couple-img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 3px solid #ff6b81;
+        }
+
+        .letter-content p {
+            margin-bottom: 12px;
+            white-space: pre-line;
+            font-size: 14px;
+        }
+
+        .cre {
+            font-weight: bold;
+            color: #ff4757;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* Heart Falling Animation */
+        .heart {
+            position: absolute;
+            top: -50px;
+            color: #ff4757;
+            font-size: 20px;
+            user-select: none;
+            pointer-events: none;
+            z-index: 21;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(500px) rotate(360deg); opacity: 0; }
+        }
+
+        #music-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            font-weight: bold;
+            font-size: 13px;
+            z-index: 100;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <button id="music-btn" onclick="toggleMusic()">🎵 Nhạc: Bật/Tắt</button>
+
+    <div id="game-container">
+        <!-- Characters -->
+        <div id="prince" class="character">🐶👑</div>
+        <div id="princess" class="character">🍄👑</div>
+
+        <!-- Monsters -->
+        <div id="m1" class="monster" style="left: 20%;">👾</div>
+        <div id="m2" class="monster" style="left: 40%;">👹</div>
+        <div id="m3" class="monster" style="left: 60%;">👻</div>
+        <div id="m4" class="monster" style="left: 80%;">🐉</div>
+
+        <div class="ground"></div>
+
+        <!-- Quiz Modal -->
+        <div id="quiz-modal" class="modal">
+            <div class="quiz-card">
+                <h3 id="quiz-title">Thử thách!</h3>
+                <p id="quiz-question">Câu hỏi ở đây?</p>
+                <div id="options-container" class="options-grid"></div>
+            </div>
+        </div>
+
+        <!-- End Letter Modal -->
+        <div id="letter-modal">
+            <div class="letter-content">
+                <img src="./Tìn iu.jfif" alt="Ảnh kỷ niệm" class="couple-img" id="my-photo">
+                
+                <h3 style="color: #ff4757; margin-bottom: 10px;">💖 Happy 1st Anniversary 💖</h3>
+                <p>Thiên Ý là ý trời, nhưng yêu em lại là trọn vẹn sự lựa chọn của lòng anh. Cảm ơn em đã cùng anh đi qua 365 ngày trọn vẹn thương yêu.</p>
+                <p>Một năm qua, anh giữ trọn một lời hứa, những năm tháng sau này, anh nguyện mang trọn một tấm chân tình. Giữa muôn vàn nhân duyên của thế thái, nguyện làm ngọn núi vững chãi che chở cho em, làm gã say ngắm nhìn riêng một đóa hoa nở.</p>
+                <p>Mừng kỷ niệm 1 năm của chúng ta, EM người duy nhất khiến anh muốn gác lại chí hướng ngang dọc để đổi lấy một đời bình yên bên em.</p>
+                <p style="font-style: italic; color: #666; font-size: 13px;">Trời xui đất khiến gặp Thiên Ý,<br>Một đời quân tử trót say em</p>
+                <div class="cre">Cre: Dưn béo đẹp zaiii 😎✨</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nút di chuyển trên điện thoại -->
+    <div id="mobile-controls">
+        <button class="btn-move" onclick="moveRight()">Đi Tiếp ➡️</button>
+    </div>
+
+    <audio id="bg-music" loop preload="auto">
+        <source src="./nhac-nen.mp3.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const prince = document.getElementById('prince');
+        const quizModal = document.getElementById('quiz-modal');
+        const letterModal = document.getElementById('letter-modal');
+        const music = document.getElementById('bg-music');
+        const containerWidth = document.getElementById('game-container').offsetWidth;
+        
+        let princePos = 20;
+        let currentMonsterIndex = 0;
+        let musicStarted = false;
+
+        const monsterPercentages = [20, 40, 60, 80];
+        const monsters = [
+            { id: 'm1', question: "Anh tỏ tình em ở đâu?", options: ["A. Trên Sao Hỏa", "B. Nhà vệ sinh", "C. Chùa Châu Thới", "D. Nhà Nghỉ"], correct: 2 },
+            { id: 'm2', question: "Ngày anh tỏ tình là ngày lễ gì?", options: ["A. Lễ Thất Tịch", "B. Ngày ngủ", "C. Ai quan tâm", "D. Ngày mà MU thắng"], correct: 0 },
+            { id: 'm3', question: "Màu mà chúng ta thích là?", options: ["A. Black", "B. Màu Tím", "C. Đỏ", "D. Màu Hồng"], correct: 3 },
+            { id: 'm4', question: "Em nguyện làm người yêu tới cuối đời cùng anh không?", options: ["A. Cóa", "B. Dell"], correct: 0 }
+        ];
+
+        function moveRight() {
+            if (!musicStarted) {
+                music.play().catch(() => {});
+                musicStarted = true;
+            }
+
+            if (quizModal.style.display === 'flex') return;
+
+            if (currentMonsterIndex < monsters.length) {
+                const targetPercent = monsterPercentages[currentMonsterIndex];
+                const currentPercent = (princePos / containerWidth) * 100;
+
+                if (currentPercent + 8 >= targetPercent) {
+                    showQuiz(monsters[currentMonsterIndex]);
+                    return;
+                }
+            }
+
+            if (princePos < containerWidth - 70) {
+                princePos += 25;
+                prince.style.left = princePos + 'px';
+            }
+
+            if (currentMonsterIndex >= monsters.length && princePos >= containerWidth - 90) {
+                setTimeout(showLetter, 300);
+            }
+        }
+
+        // Bàn phím máy tính vẫn bấm được
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                moveRight();
+            }
+        });
+
+        function showQuiz(monsterData) {
+            quizModal.style.display = 'flex';
+            document.getElementById('quiz-question').innerText = monsterData.question;
+            const optContainer = document.getElementById('options-container');
+            optContainer.innerHTML = '';
+
+            monsterData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-opt';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx, monsterData.correct);
+                optContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, correct) {
+            if (selected === correct) {
+                const mElem = document.getElementById(monsters[currentMonsterIndex].id);
+                mElem.classList.add('dead');
+                quizModal.style.display = 'none';
+                currentMonsterIndex++;
+                
+                princePos += 30;
+                prince.style.left = princePos + 'px';
+
+                if (currentMonsterIndex === monsters.length) {
+                    setTimeout(() => {
+                        princePos = containerWidth - 80;
+                        prince.style.left = princePos + 'px';
+                        setTimeout(showLetter, 600);
+                    }, 400);
+                }
+            } else {
+                alert("Sai rồi nheee! Chọn lại đi đồ ngốc 😜");
+            }
+        }
+
+        function showLetter() {
+            letterModal.style.display = 'flex';
+            document.getElementById('mobile-controls').style.display = 'none';
+            startHeartRain();
+        }
+
+        function startHeartRain() {
+            const heartsContainer = letterModal;
+            const heartIcons = ['💖', '💗', '💕', '💓', '✨', '🌸'];
+
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerText = heartIcons[Math.floor(Math.random() * heartIcons.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                const size = Math.random() * 18 + 14;
+                heart.style.fontSize = size + 'px';
+                const duration = Math.random() * 3 + 2;
+                heart.style.animationDuration = duration + 's';
+                heart.style.opacity = Math.random() * 0.7 + 0.3;
+
+                heartsContainer.appendChild(heart);
+
+                setTimeout(() => { heart.remove(); }, duration * 1000);
+            }, 300);
+        }
+
+        function toggleMusic() {
+            if (music.paused) {
+                music.play();
+            } else {
+                music.pause();
+            }
+        }
+    </script>
+</body>
+</html>
